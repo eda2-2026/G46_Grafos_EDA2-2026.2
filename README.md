@@ -4,6 +4,7 @@ O **Gráfico de Tarefas** é uma aplicação desenvolvida em Python e Streamlit 
 
 O projeto foi desenvolvido com foco no estudo de Estruturas de Dados e Algoritmos (EDA2), aplicando conceitos de vértices, arestas, representação de grafos e Busca em Profundidade (DFS).
 
+O link da apresentação está em [YouTube](https://youtu.be/NlTwP3UeSYg)
 ## 🎯 Objetivo
 
 Desenvolver um sistema de gerenciamento de tarefas no qual cada tarefa é representada por um vértice e as relações entre elas são representadas por arestas.
