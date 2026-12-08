@@ -5,7 +5,7 @@ from grafos import Grafo, busca_profundidade
 
 
 st.set_page_config(
-    page_title="TaskGraph",
+    page_title="Gráfico de Tarefas",
     page_icon="🕸️",
     layout="wide"
 )
@@ -19,7 +19,7 @@ if "proximo_id" not in st.session_state:
 
 grafo = st.session_state.grafo
 
-st.title("🕸️ TaskGraph")
+st.title("🕸️ Gráfico de Tarefas")
 
 st.caption(
     "Gerenciador de tarefas usando grafos não direcionados."
@@ -201,35 +201,97 @@ with aba_dfs:
         st.info("Cadastre tarefas primeiro.")
 
 
+
 # ABA 4 - VISUALIZAÇÃO
 with aba_visualizacao:
 
-    st.subheader("Lista de adjacência")
+    import graphviz
 
-    for identificador, vizinhos in grafo.adjacencias.items():
+    st.subheader("Visualização do grafo")
 
-        nome = grafo.tarefas[identificador].nome
+    if not grafo.tarefas:
+        st.info("Cadastre tarefas para visualizar o grafo.")
 
-        lista = [
-            f"#{v} ({grafo.tarefas[v].nome})"
-            for v in sorted(vizinhos)
-        ]
-
-        st.code(
-            f"#{identificador} ({nome}) → "
-            f"{', '.join(lista) if lista else 'sem vizinhos'}"
+    else:
+        # Criando um grafo visual não direcionado
+        desenho = graphviz.Graph(
+            name="TaskGraph",
+            engine="neato"
         )
 
-    st.divider()
+        desenho.attr(
+            overlap="false",
+            splines="true",
+            bgcolor="transparent"
+        )
 
-    col1, col2 = st.columns(2)
+        desenho.attr(
+            "node",
+            shape="circle",
+            style="filled",
+            fontname="Arial",
+            fontsize="10",
+            width="1.5",
+            height="1.5"
+        )
 
-    col1.metric(
-        "Vértices",
-        grafo.quantidade_vertices()
-    )
+        # Adicionando os vértices
+        for identificador, tarefa in grafo.tarefas.items():
 
-    col2.metric(
-        "Arestas",
-        grafo.quantidade_arestas()
-    )
+            cor = "#90EE90" if tarefa.concluida else "#87CEEB"
+
+            desenho.node(
+                str(identificador),
+                label=(
+                    f"#{identificador}\n"
+                    f"{tarefa.nome}\n"
+                    f"Prioridade: {tarefa.prioridade}"
+                ),
+                fillcolor=cor
+            )
+
+        # Adicionando as arestas
+        for origem, vizinhos in grafo.adjacencias.items():
+
+            for destino in vizinhos:
+
+                # Evita desenhar a mesma aresta duas vezes
+                if origem < destino:
+
+                    desenho.edge(
+                        str(origem),
+                        str(destino)
+                    )
+
+        # Exibindo o grafo
+        st.graphviz_chart(
+            desenho.source,
+            use_container_width=True
+        )
+
+        st.divider()
+
+        # Indicadores
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Vértices",
+            grafo.quantidade_vertices()
+        )
+
+        col2.metric(
+            "Arestas",
+            grafo.quantidade_arestas()
+        )
+
+        col3.metric(
+            "Tarefas concluídas",
+            sum(
+                1 for tarefa in grafo.tarefas.values()
+                if tarefa.concluida
+            )
+        )
+
+        st.caption(
+            "Verde: tarefa concluída | Azul: tarefa pendente"
+        )
